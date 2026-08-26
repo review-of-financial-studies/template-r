@@ -76,7 +76,7 @@ The Consumer Price Index for All Urban Consumers (CPI-U) data is also sourced fr
 - **R** (code was last run with version 4.5.2)
   - With packages `renv` (1.1.4), `dplyr` (1.1.4), `arrow` (22.0.0), `lubridate` (1.9.4), `ggplot2` (4.0.1), and `fixest` (0.13.2)
   
-The packages and their dependencies are recorded in the `renv.lock` file. To restore the environment, open the project folder in your IDE, run `renv::restore()`, and restart your R session. 
+The packages and their dependencies are recorded in the `renv.lock` file. To restore the environment, open the project folder in your IDE, run `renv::restore()`, and restart your R session. If `renv` is not installed, install it first by running `install.packages("renv")`.
 
 ### Controlled Randomness
 
@@ -150,7 +150,7 @@ The replication package expects the following directory structure (folders will 
 ### Replication Steps
 
 1. Ensure you have R 4.5.2 or higher installed
-2. Ensure you have an active internet connection (required to download data from FRED)
+2. Ensure you have an active internet connection
 3. Open R with the working directory in the replication package root folder
 4. Run `renv::restore()`
 5. Restart your R session
