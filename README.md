@@ -74,9 +74,9 @@ The Consumer Price Index for All Urban Consumers (CPI-U) data is also sourced fr
 - [X] The replication package contains one or more programs to install all dependencies and set up the necessary directory structure.
 
 - **R** (code was last run with version 4.5.2)
-  - With packages `renv`, `dplyr`, `arrow`, `lubridate`, `ggplot2`, and `fixest`
+  - With packages `renv` (1.1.4), `dplyr` (1.1.4), `arrow` (22.0.0), `lubridate` (1.9.4), `ggplot2` (4.0.1), and `fixest` (0.13.2)
   
-The packages are recorded in the `renv.lock` file. To restore the environment, open the project folder in your IDE, run `renv::restore()`, and restart your R session. 
+The packages and their dependencies are recorded in the `renv.lock` file. To restore the environment, open the project folder in your IDE, run `renv::restore()`, and restart your R session. 
 
 ### Controlled Randomness
 
