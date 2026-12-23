@@ -6,7 +6,7 @@ This repository serves as a template for reproducible R projects, addressing thr
 
 - **Project execution**: Scripts should never use `setwd()` to change the working directory, as this breaks portability and will not work on other machines. Instead, R should always be run from the project's root directory. The simplest approach is to place `main.R` in the root and open the folder directly in [RStudio](https://posit.co/download/rstudio-desktop/), [Positron](https://positron.posit.co/), or [Visual Studio Code](https://code.visualstudio.com/docs/languages/r).
 - **Portability**: Relative file paths using forward slashes (`"/"`) allow the code to run on any system without modification. Single backslashes (`"\"`) are treated as an escape character in R and should not be replaced by double backslashes (`"\\"`).
-- **Dependencies**: The `renv.lock` file documents how the [R environment](https://rstudio.github.io/renv/index.html) is configured.
+- **Dependencies**: The `uvr.toml` and `uvr.lock` files document how the R environment is configured, using [uvr](https://github.com/nbafrank/uvr), a fast R package manager inspired by Python's `uv`.
 - **Documentation**: The README follows the [Social Science Data Editors template](https://social-science-data-editors.github.io/template_README/) (version 1.1) for standardized replication packages.
 
 Addressing these challenges before submission significantly streamlines the review process, saving time and effort for both data editors and authors.
@@ -73,10 +73,11 @@ The Consumer Price Index for All Urban Consumers (CPI-U) data is also sourced fr
 
 - [X] The replication package contains one or more programs to install all dependencies and set up the necessary directory structure.
 
-- **R** (code was last run with version 4.5.2)
-  - With packages `renv` (1.1.4), `dplyr` (1.1.4), `arrow` (22.0.0), `lubridate` (1.9.4), `ggplot2` (4.0.1), and `fixest` (0.13.2)
-  
-The packages and their dependencies are recorded in the `renv.lock` file. To restore the environment, open the project folder in your IDE, run `renv::restore()`, and restart your R session. If `renv` is not installed, install it first by running `install.packages("renv")`.
+- **R** (code was last run with version 4.6.1)
+  - With packages `dplyr` (1.2.1), `arrow` (26.0.1), `lubridate` (1.9.5), `ggplot2` (4.0.5), and `fixest` (0.14.2)
+- **uvr** (0.4.8), see the [installation instructions](https://github.com/nbafrank/uvr#installation)
+
+The direct dependencies are declared in `uvr.toml`, and the exact versions of all packages and their dependencies are pinned in `uvr.lock`. To restore the environment, run `uvr sync` in the project root. This installs the packages into the project library `.uvr/library/`, which the `.Rprofile` activates whenever R starts in the project folder.
 
 ### Controlled Randomness
 
@@ -149,12 +150,10 @@ The replication package expects the following directory structure (folders will 
 
 ### Replication Steps
 
-1. Ensure you have R 4.5.2 or higher installed
+1. Ensure you have R 4.5.2 or higher and [uvr](https://github.com/nbafrank/uvr) installed
 2. Ensure you have an active internet connection
-3. Open R with the working directory in the replication package root folder
-4. Run `renv::restore()`
-5. Restart your R session
-6. Run `main.R`
+3. Run `uvr sync` in the replication package root folder
+4. Run `uvr run main.R`, or open the folder in your IDE and run `main.R`
 
 The main file will:
 
@@ -171,10 +170,10 @@ The provided code reproduces:
 - [X] All tables and figures in the paper
 - [ ] Selected tables and figures in the paper, as explained and justified below.
 
-| Figure/Table # | Program | Line Number | Output file | Note |
-|----------------|---------|-------------|-------------|------|
-| Figure 1 | code/analyze_data.R | 3-23 | results/figures/unemployment_inflation.png | Scatterplot with fitted line |
-| Table 1 | code/analyze_data.R | 25-28 | results/tables/phillips_regression.tex | Regression results |
+| Figure/Table # | Program | Output file | Note |
+|----------------|---------|-------------|------|
+| Figure 1 | code/analyze_data.R | results/figures/unemployment_inflation.png | Scatterplot with fitted line |
+| Table 1 | code/analyze_data.R | results/tables/phillips_regression.tex | Regression results |
 
 ## References
 

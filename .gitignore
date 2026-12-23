@@ -2,3 +2,5 @@
 .Rhistory
 .RData
 .Ruserdata
+/.uvr/library/
+/.uvr/activate*
