@@ -1,11 +1,21 @@
 
-> unemployment_rate <- arrange(distinct(filter(rename(read.csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE"), 
-+     date = observation .... [TRUNCATED] 
+> unemployment_rate <- read.csv(
++   "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE"
++ ) |>
++   rename(date = observation_date, unemployment_rate = UNRATE) |>
++   filter(!is.na(date)) |>
++   distinct(date, .keep_all = TRUE) |>
++   arrange(date)
 
 > write_parquet(unemployment_rate, "data/raw/unemployment_rate.parquet")
 
-> cpi <- arrange(distinct(filter(rename(read.csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL"), 
-+     date = observation_date, cpi = .... [TRUNCATED] 
+> cpi <- read.csv(
++   "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL"
++ ) |>
++   rename(date = observation_date, cpi = CPIAUCSL) |>
++   filter(!is.na(date)) |>
++   distinct(date, .keep_all = TRUE) |>
++   arrange(date)
 
 > write_parquet(cpi, "data/raw/cpi.parquet")
 
@@ -15,27 +25,50 @@
 
 > macro_data <- inner_join(unemployment_rate, cpi, by = "date")
 
-> macro_data <- arrange(mutate(macro_data, date = as.Date(date, 
-+     format = "%Y-%m-%d")), date)
+> macro_data <- macro_data |>
++   mutate(date = as.Date(date, format = "%Y-%m-%d")) |>
++   arrange(date)
 
-> macro_data <- mutate(macro_data, date_12mo_ago = date %m-% 
-+     months(12))
+> macro_data <- macro_data |>
++   mutate(date_12mo_ago = date %m-% months(12))
 
-> cpi_lagged <- rename(select(macro_data, date, cpi), 
-+     date_12mo_ago = date, cpi_12mo_ago = cpi)
+> cpi_lagged <- macro_data |>
++   select(date, cpi) |>
++   rename(date_12mo_ago = date, cpi_12mo_ago = cpi)
 
-> macro_data <- select(filter(filter(mutate(left_join(macro_data, 
-+     cpi_lagged, by = "date_12mo_ago"), inflation = (cpi - cpi_12mo_ago)/cpi_12mo_ .... [TRUNCATED] 
+> macro_data <- macro_data |>
++   left_join(cpi_lagged, by = "date_12mo_ago") |>
++   mutate(inflation = (cpi - cpi_12mo_ago) / cpi_12mo_ago * 100) |>
++   filter(!is.na(inflation), !is.na(unemployment_rate)) |>
++   filter(date >= as.Date("1970-01-01")) |>
++   select(date, unemployment_rate, inflation)
 
 > write_parquet(macro_data, "data/analysis/macro_data.parquet")
 
 > macro_data <- read_parquet("data/analysis/macro_data.parquet")
 
-> plot <- ggplot(macro_data, aes(x = inflation, y = unemployment_rate)) + 
-+     geom_point(color = "blue", size = 1.5, alpha = 0.6) + geom_smooth(met .... [TRUNCATED] 
+> plot <- ggplot(macro_data, aes(x = inflation, y = unemployment_rate)) +
++   geom_point(color = "blue", size = 1.5, alpha = 0.6) +
++   geom_smooth(method = "lm", color = "red", linewidth = 1, se = TRUE) +
++   labs(
++     x = "Inflation, y/y (%)",
++     y = "Unemployment rate (%)",
++     title = "Scatterplot of Unemployment vs. Inflation with Fitted Line"
++   ) +
++   theme_minimal() +
++   theme(
++     panel.background = element_rect(fill = "white"),
++     plot.background = element_rect(fill = "white")
++   )
 
-> ggsave("results/figures/unemployment_inflation.png", 
-+     plot = plot, width = 14, height = 8, dpi = 100)
+> ggsave(
++   "results/figures/unemployment_inflation.png",
++   plot = plot,
++   width = 14,
++   height = 8,
++   dpi = 100
++ )
+`geom_smooth()` using formula = 'y ~ x'
 
 > model <- feols(unemployment_rate ~ inflation, data = macro_data)
 
